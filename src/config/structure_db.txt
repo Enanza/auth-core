@@ -1,0 +1,88 @@
+TABLE: users
+- id
+- name
+- email (unique)
+- email_verified_at (timestamp, nullable)
+- provider (string, nullable)          // ex: google, local
+- provider_id (string, nullable)
+- password (hash)
+- phone_number (string, nullable)
+- phone_number_verified_at (timestamp, nullable)
+- settings (json, nullable)            // preferências do usuário
+- image (string, nullable)
+- two_factor_secret (text, nullable)
+- two_factor_secret_verified_at (timestamp, nullable)
+- status (int)                         // 0 = inativo, 1 = ativo
+- remember_token (string, nullable)
+- created_at
+- updated_at
+
+TABLE: roles
+- id
+- name (unique)                        // admin, finance_manager, cms_editor
+- description (string, nullable)
+- created_at
+- updated_at
+
+TABLE: permissions
+- id
+- resource (string)                    // ex: finance, cms, accounting
+- action (string)                      // ex: create, read, update, delete
+- description (string, nullable)
+- created_at
+- updated_at
+
+TABLE: role_permissions   (pivot)
+- id
+- role_id (FK → roles.id)
+- permission_id (FK → permissions.id)
+- created_at
+- updated_at
+
+TABLE: user_roles        (pivot)
+- id
+- user_id (FK → users.id)
+- role_id (FK → roles.id)
+- created_at
+- updated_at
+
+TABLE: rules
+- id
+- name (string)                        // nome da regra: "maioria simples"
+- type (string)                        // simple_majority, unanimity, quorum
+- quorum (int, nullable)               // número mínimo de votos
+- expires_in_minutes (int, nullable)   // expiração do request em minutos
+- description (string, nullable)
+- created_at
+- updated_at
+
+TABLE: approval_requests
+- id
+- action (string)                      // ex: finance.product.update
+- resource_id (bigint, nullable)       // id do recurso envolvido
+- resource_current (json, nullable)    // valores atuais dos campos alterados
+- resource_new (json)                  // novos valores dos campos alterados
+- requested_by (FK → users.id)         // quem iniciou a solicitação
+- rule_id (FK → rules.id)              // regra de votação aplicada
+- status (enum: pending, approved, rejected)
+- expires_at (timestamp, nullable)
+- metadata (json, nullable)            // info extra: ip, justificativa
+- created_at
+- updated_at
+
+TABLE: approval_votes
+- id
+- approval_request_id (FK → approval_requests.id)
+- user_id (FK → users.id)
+- vote (enum: approve, reject)
+- created_at
+- updated_at
+
+TABLE: audit_logs
+- id
+- user_id (FK → users.id, nullable)
+- action (string)                      // ex: login, finance.product.update
+- resource (string, nullable)          // ex: finance, cms
+- resource_id (bigint, nullable)       // id do recurso
+- metadata (json, nullable)            // ip, user-agent, payload
+- created_at

@@ -1,0 +1,96 @@
+{
+  "/api/security/auth-verification": {
+    "patch": {
+      "summary": "Update Auth Verification Setting",
+      "operationId": "updateAuthVerification",
+      "tags": ["User_Security_Auth_Verfication"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["path", "key", "value"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "enum": [
+                    "login_mfa",
+                    "changes_multifa",
+                    "password_reset",
+                    "verification_method"
+                  ],
+                  "example": "password_reset"
+                },
+                "key": {
+                  "type": "string",
+                  "example": "email"
+                },
+                "value": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            },
+
+            "examples": {
+              "example_request": {
+                "summary": "Valid Request",
+                "value": {
+                  "path": "login_mfa",
+                  "key": "email",
+                  "value": true
+                }
+              },
+
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "PATH FIELD": {
+                    "path_required": "The field 'path' is required.",
+                    "path_invalid": "The selected 'path' is not allowed."
+                  },
+                  "KEY FIELD": {
+                    "key_required": "The field 'key' is required.",
+                    "key_invalid": "The method must exist in the user's MFA methods."
+                  },
+                  "VALUE FIELD": {
+                    "value_required": "The field 'value' is required.",
+                    "value_boolean": "The field 'value' must be boolean."
+                  }
+                }
+              },
+
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send a PATCH request with { path, key, value }.",
+                  "#Step_2": "If 401, the user is not authenticated.",
+                  "#Step_3": "If 400, the path/key/value is invalid.",
+                  "#Step_4": "If 412, validation errors were found (see the Validation Rules tab).",
+                  "#Step_5": "If 304, no changes detected.",
+                  "#Step_6": "If 200, the update was successful.",
+                  "#Step_7": "If 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": { "description": "Auth verification updated successfully." },
+        "304": { "description": "No changes detected." },
+        "400": { "description": "Invalid fields in request." },
+        "401": { "description": "User not authenticated." },
+        "404": { "description": "Security profile not found." },
+        "412": { "description": "Method not eligible (not verified or not active in MFA)." },
+        "500": { "description": "Internal server error." }
+      }
+    }
+  }
+}

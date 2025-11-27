@@ -1,0 +1,85 @@
+{
+  "/api/users": {
+    "post": {
+      "summary": "Create new Account",
+      "operationId": "createUserAccount", 
+      "tags": ["Create_Account"],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["name", "type", "identifier", "password"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "identifier": { "type": "string" },
+                "password": { "type": "string" }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Example Request Body",
+                "value": {
+                  "name": "Manuel Muanza",
+                  "type": "sms",
+                  "identifier": "+244933144695",
+                  "password": "Mwanza@2025"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "NAME FIELD": {
+                    "name_required": "The name field is required.",
+                    "name_min": "The name must be at least 3 characters.",
+                    "name_max": "The name may not be greater than 50 characters.",
+                    "name_alpha_spaces": "The name may contain only letters and spaces."
+                  },
+                  "TYPE FIELD": {
+                    "type_required": "The type field is required.",
+                    "type_in": "The type must be one of: email, sms, username."
+                  },
+                  "IDENTIFIER FIELD": {
+                    "identifier_required": "The identifier field is required.",
+                    "identifier_by_email": "The identifier must be a valid email address.",
+                    "identifier_by_sms": "The identifier must be a valid sms number.",
+                    "identifier_by_invalid_type": "The type value is not a supported validation rule for identifier.",
+                    "identifier_unique": "The identifier has already been taken."
+                  },
+                  "PASSWORD FIELD": {
+                    "password_required": "The password field is required.",
+                    "password_min": "The password must be at least 8 characters.",
+                    "password_max": "The password may not be greater than 20 characters.",
+                    "password_uppercase": "The password must contain at least one uppercase letter.",
+                    "password_lowercase": "The password must contain at least one lowercase letter.",
+                    "password_number": "The password must contain at least one number.",
+                    "password_symbol": "The password must contain at least one special character (@$!%*?&)."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value":{
+                  "#Note_1": "Send a POST request to /api/users with the following required fields: name, type, identifier and password",
+                  "#Note_2": "If it responds with 422, there are validation errors, check the 'Validation Rules' tab above to know what each field expects",
+                  "#Note_3": "If it responds with 201 code, the account has been created. Store the returned JWT token and proceed to dashboard page",
+                  "#Note_4": "If it responds with 202, the user must verify their identity. In this case, redirect the user to the verification screen and send the received code using the /api/verify/identity endpoint",
+                  "#Note_5": "After successful verification, repeat the user creation request (/api/users) with the same data",
+                  "#Note_6": "If it responds with 500, an internal error occurred. Inform the user that something went wrong and suggest trying again later"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "User created successfully" },
+        "202": { "description": "Verify Identity - (Code Sent to Identifier Address)"},
+        "422": { "description": "Validation errors (see 'Validation Rules' tab in the request body)"},
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

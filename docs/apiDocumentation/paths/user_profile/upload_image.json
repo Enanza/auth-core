@@ -1,0 +1,64 @@
+{
+  "/api/profile/upload-image": {
+    "post": {
+      "summary": "Upload User Profile Image",
+      "operationId": "uploadUserImage",
+      "tags": ["User_Profile"],
+      "security": [{ "bearerAuth": [] }],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "required": ["image"],
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "User profile image file (PNG, JPG, JPEG), <=2MB"
+                }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Example Upload",
+                "value": {
+                  "image": "Select an image file to upload"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "IMAGE FIELD": {
+                    "image_required": "The image field is required.",
+                    "image_type": "The image must be a valid image (PNG, JPG, JPEG).",
+                    "image_max_size": "The image must not exceed 2 MB."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "Upload Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request to /api/profile/upload-image with Authorization: Bearer <token>.",
+                  "#Step_2": "Attach an image file (PNG, JPG, or JPEG) as form-data.",
+                  "#Step_3": "If it responds with 200, the upload succeeded and returns the updated user data with a temporary URL.",
+                  "#Step_4": "If it responds with 400, no file was sent.",
+                  "#Step_5": "If it responds with 401, the user is not authenticated (invalid or missing token).",
+                  "#Step_6": "If it responds with 422, check the 'Validation Rules' tab for field requirements",
+                  "#Step_7": "If it responds with 500, an internal error occurred on upload."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Profile image updated successfully"},
+        "400": { "description": "No file sent in the request" },
+        "401": { "description": "Unauthorized — Missing or invalid token" },
+        "500": { "description": "Internal server error during upload" }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "/api/security/user-verification-methods": {
+    "get": {
+      "summary": "View Verification Methods",
+      "operationId": "ViewVerificationMethod",
+      "tags": ["User_Security"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "responses": {
+        "200": { "description": "Data successfully retrieved" },
+        "401": { "description": "Not Autherized" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "/api/auth": {
+    "post": {
+      "summary": "User Login",
+      "operationId": "Sessions",
+      "tags": ["Sessions"],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["identifier", "type", "password"],
+              "properties": {
+                "type": { "type": "string", "enum": ["email", "sms"] },
+                "identifier": { "type": "string" },
+                "password": { "type": "string" }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Example Request Body",
+                "value": {
+                  "type": "sms",
+                  "identifier": "+244933144695",
+                  "password": "Mwanza@2025"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The type field is required.",
+                    "type_in": "The type must be one of: email, sms."
+                  },
+                  "IDENTIFIER FIELD": {
+                    "identifier_required": "The identifier field is required.",
+                    "identifier_string": "The identifier must be a string.",
+                    "identifier_format": "The identifier must be a valid email or sms according to its type."
+                  },
+                  "PASSWORD FIELD": {
+                    "password_required": "The password field is required.",
+                    "password_string": "The password must be a string.",
+                    "password_min": "The password must be at least 8 characters.",
+                    "password_max": "The password may not be greater than 20 characters."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "Login Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request to /api/auth with the required fields: type, identifier, and password.",
+                  "#Step_2": "If it responds with 422, check the 'Validation Rules' tab for field requirements.",
+                  "#Step_3": "If it responds with 200, store the JWT token and proceed to the dashboard.",
+                  "#Step_4": "If it responds with 201, MFA activated, proceed to the verification identity steps.",
+                  "#Step_5": "If it responds with 401, invalid credentials — show an authentication error message.",
+                  "#Step_6": "If it responds with 500, an internal error occurred — suggest retrying later."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Login successful (Token returned)" },
+        "201": { "description": "Login successful but MFA activated, proceed to the verifications steps" },
+        "202": { "description": "Verifications steps still to complete" },
+        "401": { "description": "Invalid credentials" },
+        "403": { "description": "The account is not activated" },
+        "404": { "description": "Identifier not found" },
+        "422": { "description": "Validation errors (see 'Validation Rules' tab above)" },
+        "428": { "description": "Login successful but Unrecognized device, proceed to the verifications steps" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

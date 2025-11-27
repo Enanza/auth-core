@@ -1,0 +1,69 @@
+{
+  "/api/security/mfa/enable": {
+    "post": {
+      "summary": "Enable Simple MFA (Email or SMS)",
+      "operationId": "enableSimpleMfa",
+      "tags": ["User_Security_Simple_FA"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["email", "sms"],
+                  "example": "email"
+                }
+              }
+            },
+
+            "examples": {
+              "example_request": {
+                "summary": "Valid Request",
+                "value": { "type": "sms" }
+              },
+
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_in": "The 'type' field must be either 'email' or 'sms'."
+                  }
+                }
+              },
+
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send POST with { type }.",
+                  "#Step_2": "If 200 → MFA enabled successfully.",
+                  "#Step_3": "If 400 → MFA is already active.",
+                  "#Step_4": "If 404 → Verification method not found or not verified.",
+                  "#Step_5": "If 422, validation errors were found (see the Validation Rules tab).",
+                  "#Step_6": "If 500 → Internal server error."
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": {"description": "MFA enabled successfully."},
+        "400": {"description": "MFA already enabled or invalid type."},
+        "401": {"description": "User not authenticated."},
+        "404": {"description": "Verification method not found or not verified."},
+        "422": {"description": "Validation error."},
+        "500": {"description": "Internal server error."}
+      }
+    }
+  }
+}

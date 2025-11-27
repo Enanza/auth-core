@@ -1,0 +1,17 @@
+{
+  "/api/auth/logout-all": {
+    "post": {
+      "summary": "User Logout All",
+      "operationId": "LogoutAllSessions",
+      "tags": ["Sessions"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "responses": {
+        "200": { "description": "Logout All successful (session/token invalidated)" },
+        "403": { "description": "Forbidden — Not Autherized" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

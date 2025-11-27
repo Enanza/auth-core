@@ -1,0 +1,28 @@
+{
+  "/api/security/devices/{deviceId}": {
+    "delete": {
+      "summary": "Remove Trusted Device",
+      "operationId": "RemoveTrustedDevice",
+      "tags": ["User_Security_Trusted_Devices"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "parameters": [
+        {
+          "name": "deviceId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" },
+          "description": "Trusted Device ID to remove"
+        }
+      ],
+      "responses": {
+        "200": { "description": "Device removed successfully" },
+        "401": { "description": "Not Authorized" },
+        "403": { "description": "You cannot remove the device currently in use" },
+        "404": { "description": "Security data not found" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

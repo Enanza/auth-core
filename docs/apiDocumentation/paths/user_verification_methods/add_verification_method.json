@@ -1,0 +1,77 @@
+{
+  "/api/security/user-verification-methods": {
+    "post": {
+      "summary": "Add User Verification Method (Email or Sms)",
+      "operationId": "addUserVerificationMethod",
+      "tags": ["User_Security_Verification_Methods"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type", "identifier"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["email", "sms"],
+                  "example": "email"
+                },
+                "identifier": {
+                  "type": "string",
+                  "example": "manuel@example.com"
+                }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Valid Request",
+                "value": {
+                  "type": "sms",
+                  "identifier": "+244923445566"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_in": "Type must be either 'email' or 'sms'."
+                  },
+                  "IDENTIFIER FIELD": {
+                    "identifier_required": "The field 'identifier' is required.",
+                    "identifier_by_email": "The identifier must be a valid email address.",
+                    "identifier_by_sms": "The identifier must be a valid sms number"
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request with { type, identifier }.",
+                  "#Step_2": "If the response is 423, the user already has a verified method of this type.",
+                  "#Step_3": "If 409, the identifier is already registered by another user.",
+                  "#Step_4": "If 422, validation errors were found (see the Validation Rules tab).",
+                  "#Step_5": "If 201, the verification method was successfully registered.",
+                  "#Step_6": "If 202, Identity verification for the method.",
+                  "#Step_7": "If 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {"description": "Verification method successfully created."},
+        "202": {"description": "Verification Identity required."},
+        "401": {"description": "User not authenticated."},
+        "409": {"description": "Identifier already used by another user."},
+        "423": {"description": "User already has a verified method of this type (resource locked)."},
+        "500": {"description": "Internal server error."}
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "/api/security/verification-request": {
+    "post": {
+      "summary": "Request a Verification Code (Email or SMS)",
+      "operationId": "requestVerificationProgress",
+      "tags": ["Verification_Steps_Request"],
+      "security": [{ "bearerAuth": [] }],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["token", "operation", "key"],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "example": "4fbd8c0a-90d3-4b89-b2b2-10c986cab21b"
+                },
+                "operation": {
+                  "type": "string",
+                  "example": "user:login"
+                },
+                "key": {
+                  "type": "string",
+                  "enum": ["email", "sms"],
+                  "example": "email"
+                }
+              }
+            },
+
+            "examples": {
+              "valid_request": {
+                "summary": "Valid Request",
+                "value": {
+                  "token": "4fbd8c0a-90d3-4b89-b2b2-10c986cab21b",
+                  "operation": "change_password",
+                  "key": "sms"
+                }
+              },
+
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TOKEN FIELD": {
+                    "token_required": "The field 'token' is required.",
+                    "token_string": "The token must be a string."
+                  },
+                  "OPERATION FIELD": {
+                    "operation_required": "The field 'operation' is required.",
+                    "operation_string": "The operation must be a string."
+                  },
+                  "KEY FIELD": {
+                    "key_required": "The field 'key' is required.",
+                    "key_string": "The key must be a string.",
+                    "key_in": "The key must be either 'email' or 'sms'."
+                  }
+                }
+              },
+
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request with { token, operation, key }.",
+                  "#Step_2": "If 404, there is no active verification progress.",
+                  "#Step_3": "If 208, the selected verification method was already verified.",
+                  "#Step_4": "If 409, the requested method already has an active verification.",
+                  "#Step_5": "If 200, a new verification code was sent to the user.",
+                  "#Step_6": "If 422, validation rules failed.",
+                  "#Step_7": "If 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": {
+          "description": "Verification code successfully sent."
+        },
+        "208": {
+          "description": "The method was already verified."
+        },
+        "400": {
+          "description": "Invalid key or user does not have the required method registered."
+        },
+        "401": {
+          "description": "User not authenticated."
+        },
+        "404": {
+          "description": "No active verification progress found for this token."
+        },
+        "409": {
+          "description": "There is already an active verification for this address."
+        },
+        "422": {
+          "description": "Validation errors were found."
+        },
+        "500": {
+          "description": "Internal server error."
+        }
+      }
+    }
+  }
+}

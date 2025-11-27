@@ -1,0 +1,255 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  EXPIRED
+  FAILED
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DISABLED
+  BANNED
+  DELETED
+}
+
+enum IdentifierType {
+  email
+  sms
+  username
+  social
+}
+
+enum VerificationProgressStatus {
+  pending
+  completed
+  expired
+}
+
+model AllowedEmail {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  createdBy  BigInt?      // ID do usuário que adicionou o e-mail à lista
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  createdByUser User?  @relation("UserCreatedAllowedEmails", fields: [createdBy], references: [id])
+}
+
+model User {
+  id                           BigInt   @id @default(autoincrement())
+  name                         String
+  password                     String
+  user_preferences             Json?        // ex: { "language": "en", "darkmode": true }
+  image                        String?
+  status                       UserStatus @default(ACTIVE)
+  remember_token               String?
+  created_at                   DateTime @default(now())
+  updated_at                   DateTime @updatedAt
+
+  allowedEmailsCreated AllowedEmail[] @relation("UserCreatedAllowedEmails")
+  audits       Audit[]
+  accessTokens              AccessToken[]
+  UserSecurity              UserSecurity[]
+  verifications             Verification[]
+  verificationProgresses    VerificationProgress[]
+  userVerificationMethod    UserVerificationMethod[]
+  loginIdentifiers          LoginIdentifier[]
+
+  @@map("users")
+}
+
+model LoginIdentifier {
+  id          BigInt   @id @default(autoincrement())
+  user_id     BigInt
+  type        IdentifierType // EMAIL, SMS, USERNAME, etc.
+  value       String   @unique
+  provider    String?         // ex: google, apple, github (para logins sociais)
+  provider_id String?         // id vindo do provedor externo
+  verified_at DateTime?
+
+  // 🔗 Relação
+  user        User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("login_identifiers")
+}
+
+model VerificationType {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  verifications Verification[]  // 👈 relação inversa
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@map("verification_types")
+}
+
+model Country {
+  id          Int             @id @default(autoincrement())
+  name        String           @db.VarChar(100)
+  iso_code    String           @db.VarChar(3)
+  phone_code  String           @db.VarChar(5)
+  verifications Verification[] // 👈 relação inversa
+  created_at  DateTime         @default(now())
+  updated_at  DateTime         @updatedAt
+
+  @@map("countries")
+}
+
+model Verification {
+  id                 Int               @id @default(autoincrement())
+  verificationTypeId Int
+  countryId          Int?
+  user_id            BigInt?               // 🆕 Relaciona a verificação a um usuário (opcional)
+  operation          String
+  identifier         String
+  data               Json?
+  code               String
+  expiresAt          DateTime
+  verifiedAt         DateTime?
+  attempts           Int               @default(0)
+  resendsAsked       Int               @default(0)
+  status             VerificationStatus @default(PENDING)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  // Relações
+  type    VerificationType @relation(fields: [verificationTypeId], references: [id], onDelete: Cascade)
+  country Country?          @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  user     User?             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("verifications")
+}
+
+model Audit {
+  id             BigInt     @id @default(autoincrement())
+
+  // Modelo auditado
+  auditable_id   BigInt?    
+  auditable_model String?
+
+  // Tipo de evento: create, update, delete
+  event          String
+
+  // Valores antigos e novos
+  old_values     Json?       // Representa os dados anteriores
+  new_values     Json?       // Representa os novos dados
+
+  // Quem fez
+  user_id        BigInt?     
+  user           User?       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  // Info do request
+  url            String?
+  ip_address     String?
+  user_agent     String?
+
+  // Identificador opcional para agrupar ações
+  batch_uuid     String?     @db.Uuid
+
+  // Metadata extra
+  context        Json?
+
+  // Timestamps
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  @@index([auditable_model, auditable_id])
+  @@index([user_id])
+  @@index([event])
+  @@map("audits")
+}
+
+model AccessToken {
+  id              BigInt    @id @default(autoincrement())
+  user_id         BigInt
+  token_id        String    @unique // 👈 identificador único (jti)
+  expires_at      DateTime
+  last_refreshed  DateTime?
+  ip_address      String?
+  user_agent      String?
+  revoked         Boolean   @default(false)
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([token_id])
+  @@map("access_tokens")
+}
+
+model UserSecurity {
+  id                      BigInt   @id @default(autoincrement())
+  user_id                 BigInt   @unique
+  multi_fa                Json?
+  recovery_codes          Json?      // 🔁 Códigos de recuperação criptografados
+  trusted_devices         Json?      // 💻 Dispositivos confiáveis (lista de objetos)
+  security_alerts         Json?
+  blocked_until           DateTime?  // 🚫 Bloqueio temporário
+  backup_email            String?    // 📧 Email de recuperação
+
+  // ✅ Novo campo consolidado
+  auth_verification Json?     // {
+                              //   "login_mfa": { "email": true, "two_fa_google_auth": true },
+                              //   "changes_twofa": { "email": true },
+                              // }
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_securities")
+}
+
+model VerificationProgress {
+  id          Int       @id @default(autoincrement())
+  user_id     BigInt?   // 👈🏽 renomeado para seguir o padrão do resto do projeto
+  token       String?      @unique
+  operation   String?
+  progress    Json       @default("{}")
+   status      VerificationProgressStatus @default(pending)
+  expiresAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // 👇🏽 relação inversa correta
+  user User? @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([status])
+  @@map("verification_progresses")
+}
+
+model UserVerificationMethod {
+  id           BigInt      @id @default(autoincrement())
+  user_id      BigInt
+  type         String       // "email" | "sms" | "telegram" | "whatsapp"
+  value        String
+  verified_at  DateTime?
+  status       Boolean      @default(false)
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, type], name: "user_id_type")
+  
+  @@map("user_verification_methods")
+}

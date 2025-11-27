@@ -1,0 +1,17 @@
+{
+  "/api/view/profile": {
+    "get": {
+      "summary": "View Profile",
+      "operationId": "ViewProfile",
+      "tags": ["User_Profile"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "responses": {
+        "200": { "description": "Data successfully retrieved" },
+        "401": { "description": "Not Autherized" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

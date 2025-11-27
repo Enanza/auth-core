@@ -1,0 +1,17 @@
+{
+  "/api/users/preferences": {
+    "get": {
+      "summary": "View Preferences",
+      "operationId": "ViewPreferences",
+      "tags": ["User_Profile"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "responses": {
+        "200": { "description": "Preferences successfully retrieved" },
+        "401": { "description": "Not Autherized" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

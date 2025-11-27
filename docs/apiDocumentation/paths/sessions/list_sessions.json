@@ -1,0 +1,17 @@
+{
+  "/api/auth/sessions": {
+    "get": {
+      "summary": "List Active Sessions",
+      "operationId": "listSessions",
+      "tags": ["Sessions"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "responses": {
+        "200": {"description": "List of active sessions successfully retrieved."},
+        "401": {"description": "Unauthorized — User not authenticated or token missing."},
+        "500": {"description": "Internal server error while listing sessions."}
+      }
+    }
+  }
+}

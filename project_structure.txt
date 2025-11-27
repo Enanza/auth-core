@@ -1,0 +1,19 @@
+auth-backend/
+├── node_modules/
+├── src/
+│   ├── config/          # configs globais (ex: DB, JWT, etc.)
+│   ├── controllers/     # recebe req/res e chama serviços
+│   ├── middlewares/     # middlewares (auth, logs)
+        validators/      # validators (validações)
+│   ├── models/          # schemas (User, Roles, etc.)
+│   ├── routes/          # rotas REST do express
+│   ├── services/        # lógica de negócio
+│   ├── utils/           # helpers (hash, jwt, etc.)
+│   ├── graphql/         # schemas, resolvers, context (para GraphQL)
+│   └── server.ts        # ponto de entrada do servidor
+├── tests/               # testes unitários
+├── .env                 # variáveis de ambiente
+├── .gitignore           # arquivos ignorados pelo git
+├── package.json         # dependências e scripts
+├── tsconfig.json        # configuração do TypeScript
+├── package-lock.json

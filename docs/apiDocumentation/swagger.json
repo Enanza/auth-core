@@ -1,0 +1,75 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Enanza - Auth API Documentation",
+    "version": "1.0.0",
+    "description": "API Identity and Access Management (AUTH)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Development Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Create_Account",
+      "description": "Endpoint for user registration."
+    },
+    {
+      "name": "Sessions",
+      "description": "Handles login and logout operations."
+    },
+    {
+      "name": "Verification",
+      "description": "Manages email/SMS verification codes."
+    },
+    {
+      "name": "Verification_Steps_Request",
+      "description": "Request email/SMS verification codes."
+    },
+    {
+      "name": "User_Profile",
+      "description": "Endepoints for Profile managment."
+    },
+    {
+      "name": "User_Security",
+      "description": "Endepoints for User Security."
+    },
+    {
+      "name": "User_Security_APP_Authenticator_FA",
+      "description": "Endepoints for Manager Authenticator APP."
+    },
+    {
+      "name": "User_Security_Simple_FA",
+      "description": "Endepoints for Manager Simple MFA."
+    },
+    {
+      "name": "User_Security_Auth_Verfication",
+      "description": "Endepoints for Manager Auth Verification Data."
+    },
+    {
+      "name": "User_Security_Verification_Methods",
+      "description": "Endepoints for verify a new user Method."
+    },
+    {
+      "name": "User_Security_Trusted_Devices",
+      "description": "Endepoints for manager User Trusted Devices."
+    },
+    {
+      "name": "User_Security_Recover_Password",
+      "description": "Endepoints for recovering Password."
+    }
+  ],
+  "paths": {},
+  "components": {
+    "schemas": {},
+    "securitySchemes": {
+    "bearerAuth": {
+      "type": "http",
+      "scheme": "bearer",
+      "bearerFormat": "JWT"
+    }
+  }
+  }
+}

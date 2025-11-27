@@ -1,0 +1,75 @@
+{
+  "/api/verify/authenticator": {
+    "post": {
+      "summary": "Verify Authenticator App",
+      "operationId": "verifyAuthenticator",
+      "tags": ["Verification"],
+      "security": [{ "bearerAuth": [] }],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["token", "type", "code"],
+              "properties": {
+                "token": { "type": "string", "example": "b7c22af1-1a9c-4b92-97b8-a31e91ab32fb" },
+                "type": { "type": "string", "enum": ["google_auth", "authy"], "example": "google_auth" },
+                "code": { "type": "string", "example": "123456" }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Valid Example",
+                "value": {
+                  "token": "b7c22af1-1a9c-4b92-97b8-a31e91ab32fb",
+                  "type": "google_auth",
+                  "code": "123456"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TOKEN FIELD": {
+                    "token_required": "The field 'token' is required.",
+                    "token_string": "The field 'token' must be a string."
+                  },
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_string": "The field 'type' must be a string.",
+                    "type_in": "The field 'type' must be one of: google_auth, authy."
+                  },
+                  "CODE FIELD": {
+                    "code_required": "The field 'code' is required.",
+                    "code_length": "The field 'code' must be exactly 6 characters long.",
+                    "code_numeric": "The field 'code' must be numeric."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send POST with { token, type, code }.",
+                  "#Step_2": "If 422 the validation failed.",
+                  "#Step_3": "If 404 no verification session found.",
+                  "#Step_4": "If 400 authenticator code invalid or provider missing.",
+                  "#Step_5": "If 208 method already verified.",
+                  "#Step_6": "If 200 authenticator verified successfully.",
+                  "#Step_7": "If 500 internal error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "OK" },
+        "208": { "description": "Already Reported" },
+        "400": { "description": "Bad Request" },
+        "404": { "description": "Not Found" },
+        "422": { "description": "Unprocessable Entity" },
+        "500": { "description": "Internal Server Error" }
+      }
+    }
+  }
+}

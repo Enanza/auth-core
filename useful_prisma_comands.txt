@@ -1,0 +1,177 @@
+# =========================================================
+# 🧩 PRISMA COMMANDS — GUIA COMPLETO
+# =========================================================
+# Autor: Manuel Muanza
+# Objetivo: Comandos essenciais para gerenciar o banco de dados
+#           via Prisma em ambientes de desenvolvimento e produção.
+# =========================================================
+
+
+# =========================================================
+# 🚀 INICIALIZAÇÃO E CONFIGURAÇÃO
+# =========================================================
+
+# Cria a estrutura inicial do Prisma no projeto (gera pasta /prisma e schema.prisma)
+npx prisma init
+
+
+# =========================================================
+# 🧹 RESET E RECRIAÇÃO DE BANCO (DESENVOLVIMENTO)
+# =========================================================
+
+# Apaga todas as tabelas, reaplica migrations e executa seeds (se existir)
+npx prisma migrate reset
+
+# Mesmo comando, porém sem precisar confirmar (modo automático)
+npx prisma migrate reset --force
+
+# Remove todas as migrations e cria uma nova migração inicial limpa
+# Remova manualmente o conteudo dentro da Pasta Migration (Windows)
+rm -rf prisma/migrations (Linux)
+npx prisma migrate dev --name init
+
+# Recria o banco de dados direto a partir do schema (sem migrations)
+# ⚠️ Use apenas em DEV, não em produção
+npx prisma db push
+
+# =========================================================
+# 🧱 MIGRATIONS — GERENCIAMENTO DE ESQUEMA
+# =========================================================
+
+# Cria uma nova migration com base nas alterações do schema.prisma
+npx prisma migrate dev --name nome_da_migration
+
+# Aplica todas as migrations pendentes no banco atual
+npx prisma migrate deploy
+
+# Verifica o status das migrations (útil em produção)
+npx prisma migrate status
+
+# Visualiza o SQL gerado por uma migration antes de aplicar
+npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script
+
+
+# =========================================================
+# 🧠 CLIENT — GERAÇÃO DO PRISMA CLIENT
+# =========================================================
+
+# Gera (ou regenera) o Prisma Client baseado no schema.prisma
+npx prisma generate
+
+# Atualiza o Prisma Client automaticamente após alterações
+npx prisma generate --watch
+
+
+# =========================================================
+# 🔎 INSPEÇÃO E VISUALIZAÇÃO
+# =========================================================
+
+# Abre o Prisma Studio (interface visual para ver os dados no banco)
+npx prisma studio
+
+# Importa a estrutura do banco real para o schema.prisma
+npx prisma db pull
+
+# Mostra informações do banco e tabelas (verifica conexão)
+npx prisma db pull --print
+
+
+# =========================================================
+# 🧪 TESTES E DEPURAÇÃO
+# =========================================================
+
+# Executa um script SQL de teste diretamente no banco
+npx prisma db execute --file ./scripts/test.sql --schema ./prisma/schema.prisma
+
+# Marca uma migration como aplicada manualmente
+npx prisma migrate resolve --applied <migration_name>
+
+
+# =========================================================
+# 🏭 PRODUÇÃO — BOAS PRÁTICAS E COMANDOS SEGUROS
+# =========================================================
+
+# Aplica migrations no ambiente de produção
+# ✅ Seguro, nunca apaga dados existentes
+npx prisma migrate deploy
+
+# Gera o Prisma Client para o ambiente de produção (sem devDependencies)
+npx prisma generate --no-engine
+
+# Verifica se há migrations pendentes antes do deploy
+npx prisma migrate status
+
+# Valida o schema e detecta erros antes de rodar no servidor
+npx prisma validate
+
+
+# =========================================================
+# 💾 BACKUP E RESTAURAÇÃO — PostgreSQL
+# =========================================================
+# ⚠️ Use sempre antes de aplicar migrations em produção.
+# ⚙️ Exemplo abaixo usando o banco "rh_db" e usuário "postgres"
+
+# 🔹 BACKUP COMPLETO DO BANCO (estrutura + dados)
+pg_dump -U postgres -d rh_db -F c -f backup_rh_db_$(date +%Y%m%d_%H%M).dump
+# -U → usuário do PostgreSQL
+# -d → nome do banco de dados
+# -F c → formato customizado
+# -f → nome do arquivo de saída
+# $(date +%Y%m%d_%H%M) → timestamp automático
+
+# 🔹 BACKUP APENAS DA ESTRUTURA (sem dados)
+pg_dump -U postgres -d rh_db -s -f structure_only.sql
+
+# 🔹 BACKUP APENAS DOS DADOS (sem estrutura)
+pg_dump -U postgres -d rh_db -a -f data_only.sql
+
+# 🔹 RESTAURAR BACKUP COMPLETO (arquivo .dump)
+pg_restore -U postgres -d rh_db --clean --create backup_rh_db_YYYYMMDD_HHMM.dump
+# --clean → apaga objetos antes de recriar
+# --create → recria o banco automaticamente
+
+# 🔹 RESTAURAR BACKUP SQL (estrutura + dados)
+psql -U postgres -d rh_db -f backup.sql
+
+# 🔹 LISTAR TODOS OS BANCOS EXISTENTES
+psql -U postgres -l
+
+# 🔹 CONECTAR MANUALMENTE A UM BANCO
+psql -U postgres -d rh_db
+
+# 🔹 LISTAR TABELAS DE UM BANCO
+\dt
+
+# 🔹 SAIR DO TERMINAL DO POSTGRES
+\q
+
+
+# =========================================================
+# 🧰 OUTROS COMANDOS ÚTEIS
+# =========================================================
+
+# Exibe a versão atual do Prisma instalada
+npx prisma -v
+
+# Atualiza Prisma e client para a última versão
+npm install prisma @prisma/client@latest
+
+# Conecta diretamente ao banco via CLI (PostgreSQL)
+psql -U postgres -d rh_db
+
+# Lista tabelas no banco via SQL
+psql -U postgres -d rh_db -c "\dt"
+
+
+# =========================================================
+# 🧑‍💻 DICAS EXTRAS
+# =========================================================
+# - 🚫 Nunca use "migrate reset" em produção, apenas em desenvolvimento.
+# - ✅ Sempre use "migrate deploy" em produção (idempotente e seguro).
+# - 💾 Faça backup do banco antes de aplicar migrations críticas.
+# - 🔐 Configure variáveis de ambiente (.env) distintas por ambiente:
+#   → DATABASE_URL (dev, staging, prod)
+# - 🧠 Use "prisma validate" antes de fazer deploy.
+# - 📋 Mantenha um histórico de migrations versionado no Git.
+# - 🛠️ Automatize "migrate deploy" e backup nos pipelines (CI/CD).
+# =========================================================

@@ -1,0 +1,87 @@
+{
+  "/api/security/mfa/app/initiate": {
+    "post": {
+      "summary": "Initiate Google Authenticator Setup",
+      "operationId": "initiateGoogleMfa",
+      "tags": ["User_Security_APP_Authenticator_FA"],
+      "security": [{ "bearerAuth": [] }],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["google"],
+                  "example": "google"
+                }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Valid Payload",
+                "value": {
+                  "type": "google"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_in": "Type must be 'google'."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": {
+          "description": "Google MFA setup initiated successfully.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": { "type": "string" },
+                  "qrCode": {
+                    "type": "string",
+                    "description": "QR Code encoded as Base64 PNG",
+                    "example": "iVBORw0KGgoAAAANSUhEUgAA..."
+                  },
+                  "secret": { "type": "string", "example": "JBSWY3DPEHPK3PXP" }
+                }
+              },
+
+              "examples": {
+                "qr_image_example": {
+                  "summary": "QR Code Example Image",
+                  "externalValue": "/static/swagger/google-auth-qr-sample.png"
+                },
+                "success_example": {
+                  "summary": "Full JSON Example",
+                  "value": {
+                    "message": "MFA setup initiated successfully.",
+                    "qrCode": "iVBORw0KGgoAAAANSUhEUgAAAA...",
+                    "secret": "JBSWY3DPEHPK3PXP"
+                  }
+                }
+              }
+            }
+          }
+        },
+
+        "400": { "description": "Google MFA already active or invalid request." },
+        "401": { "description": "User not authenticated." },
+        "500": { "description": "Internal server error." }
+      }
+    }
+  }
+}

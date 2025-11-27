@@ -1,0 +1,70 @@
+{
+  "/api/security/mfa/app/disable": {
+    "delete": {
+      "summary": "Disable Google Authenticator MFA",
+      "operationId": "disableGoogleMfa",
+      "tags": ["User_Security_APP_Authenticator_FA"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["google"],
+                  "example": "google",
+                  "description": "MFA provider to disable"
+                }
+              }
+            },
+
+            "examples": {
+              "valid_request": {
+                "summary": "Valid Request",
+                "value": {
+                  "type": "google"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_invalid": "Type must be 'google'."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send DELETE request with { type: 'google' } and Authorization header.",
+                  "#Step_2": "If 403, you must disable 'google_auth' inside auth_verification first.",
+                  "#Step_3": "If 200, Google MFA was completely removed.",
+                  "#Step_4": "If 400, there is no active Google MFA to disable.",
+                  "#Step_5": "If 404, the security profile does not exist.",
+                  "#Step_6": "If 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": { "description": "Google MFA disabled successfully." },
+        "400": { "description": "No active Google MFA found to disable." },
+        "401": { "description": "User not authenticated." },
+        "403": { "description": "Google MFA still active in auth_verification settings." },
+        "404": { "description": "User security record not found." },
+        "500": { "description": "Internal server error." }
+      }
+    }
+  }
+}

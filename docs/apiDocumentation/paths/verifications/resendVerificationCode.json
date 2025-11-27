@@ -1,0 +1,69 @@
+{
+  "/api/resend-verification-code": {
+    "post": {
+      "summary": "Resend verification code",
+      "operationId": "resendVerificationCode",
+      "tags": ["Verification"],
+      "description": "Endpoint used to resend an active verification code to an email or sms, as long as a valid pending verification exists.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type", "identifier"],
+              "properties": {
+                "type": { "type": "string", "enum": ["email", "sms"] },
+                "identifier": { "type": "string" }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Example Request Body",
+                "value": {
+                  "type": "sms",
+                  "identifier": "+244933144695"
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The type field is required.",
+                    "type_in": "The type must be one of: email, sms."
+                  },
+                  "IDENTIFIER FIELD": {
+                    "identifier_required": "The identifier field is required.",
+                    "identifier_string": "The identifier must be a string.",
+                    "identifier_by_type": "The identifier must match the selected type format.",
+                    "identifier_exists": "No pending verification exists for this identifier."
+                  }
+                }
+              },
+              "resend_flow_guide": {
+                "summary": "Resend Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request to /api/resend-verification-code with the email or sms used during the initial verification request.",
+                  "#Step_2": "If the request returns 422, one or more validation rules failed. Check the 'Validation Rules' tab.",
+                  "#Step_3": "If a valid pending verification exists, the same verification code is resent to the user.",
+                  "#Step_4": "If no active verification exists, a 404 response is returned.",
+                  "#Step_5": "If the resend limit is exceeded (usually two times), a 429 error is returned.",
+                  "#Step_6": "If the operation requires authentication, unauthorized users receive a 401 error.",
+                  "#Step_7": "If the server responds with 500, an unexpected internal error occurred. Suggest the user to retry later."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Verification code resent successfully" },
+        "401": { "description": "Authentication required for this operation" },
+        "404": { "description": "No pending verification found for this identifier" },
+        "429": { "description": "Resend limit exceeded — please request a new verification code later" },
+        "422": { "description": "Validation error — check validation rules" },
+        "500": { "description": "Internal server error" }
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "/api/users/preferences": {
+    "put": {
+      "summary": "Update User Preferences",
+      "operationId": "updateUserPreferences",
+      "tags": ["User_Profile"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "language": { "type": "string", "example": "pt_AO" },
+                "theme": { "type": "string", "example": "dark" },
+                "timezone": { "type": "string", "example": "Africa/Luanda" },
+                "session_timeout": { "type": "number", "example": 30 },
+                "notifications": {
+                  "type": "object",
+                  "properties": {
+                    "email": { "type": "boolean" },
+                    "sms": { "type": "boolean" }
+                  },
+                  "example": {
+                    "email": true,
+                    "sms": false
+                  }
+                }
+              }
+            },
+            "examples": {
+              "example_request": {
+                "summary": "Valid Preference Update",
+                "value": {
+                  "language": "pt_AO",
+                  "theme": "dark",
+                  "session_timeout": 30,
+                  "notifications": {
+                    "email": true,
+                    "sms": false
+                  }
+                }
+              },
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "LANGUAGE FIELD": {
+                    "invalid_language": "Invalid language provided. Allowed: pt_AO, en_US, es_ES."
+                  },
+                  "THEME FIELD": {
+                    "invalid_theme": "Theme must be one of: light, dark, system."
+                  },
+                  "SESSION TIMEOUT FIELD": {
+                    "invalid_session_timeout": "Session timeout must be a number between 5 and 120."
+                  },
+                  "NOTIFICATIONS FIELD": {
+                    "invalid_notifications": "Notifications must be an object with boolean fields.",
+                    "method_verification_required": "Notifications method must be added and verified"
+                  },
+                  "EMPTY BODY": {
+                    "empty_body": "At least one preference field must be provided."
+                  }
+                }
+              },
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "Send a POST request to /api/users/preferences with one or more preference fields.",
+                  "#Step_2": "If the response is 422, validation errors were found (see the Validation Rules tab).",
+                  "#Step_3": "If the response is 304, no changes were detected — values already match current preferences.",
+                  "#Step_4": "If the response is 200, preferences were updated successfully.",
+                  "#Step_5": "If the response is 401, the user is not authenticated.",
+                  "#Step_6": "If the response is 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {"description": "Preferences updated successfully"},
+        "304": {"description": "No changes detected — preferences already match current values."},
+        "401": {"description": "User not authenticated."},
+        "422": {"description": "Validation errors"},
+        "500": {"description": "Server Error"}
+      }
+    }
+  }
+}

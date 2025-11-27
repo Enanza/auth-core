@@ -1,0 +1,81 @@
+{
+  "/api/security/mfa/app/verify": {
+    "post": {
+      "summary": "Verify Google Authenticator Code",
+      "operationId": "verifyGoogleMfa",
+      "tags": ["User_Security_APP_Authenticator_FA"],
+      "security": [
+        { "bearerAuth": [] }
+      ],
+
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["type", "code"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["google"],
+                  "example": "google"
+                },
+                "code": {
+                  "type": "string",
+                  "example": "123456"
+                }
+              }
+            },
+
+            "examples": {
+              "valid_request": {
+                "summary": "Valid Request",
+                "value": { 
+                  "type": "google",
+                  "code": "123456" 
+                }
+              },
+
+              "validation_rules": {
+                "summary": "Validation Rules",
+                "value": {
+                  "TYPE FIELD": {
+                    "type_required": "The field 'type' is required.",
+                    "type_invalid": "Type must be 'google'."
+                  },
+                  "CODE FIELD": {
+                    "code_required": "The field 'code' is required.",
+                    "code_format": "The code must be a 6-digit number."
+                  }
+                }
+              },
+
+              "user_flow_guide": {
+                "summary": "User Flow Guide",
+                "value": {
+                  "#Step_1": "User scans the QR code during the initiate step.",
+                  "#Step_2": "User enters the 6-digit TOTP code from Google Authenticator.",
+                  "#Step_3": "If 200, MFA is successfully activated.",
+                  "#Step_4": "If 401, the code is invalid and an attempt is registered.",
+                  "#Step_5": "After 3 failed attempts the setup resets and must be initiated again.",
+                  "#Step_6": "If 400, MFA was not initialized.",
+                  "#Step_7": "If 403, the operation is not allowed.",
+                  "#Step_8": "If 500, an internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      },
+
+      "responses": {
+        "200": { "description": "Google MFA verified successfully." },
+        "400": { "description": "Missing 'code' or MFA not initialized." },
+        "401": { "description": "Invalid verification code." },
+        "403": { "description": "MFA locked or setup reset due to too many failed attempts." },
+        "500": { "description": "Internal server error." }
+      }
+    }
+  }
+}
