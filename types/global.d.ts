@@ -58,6 +58,10 @@ declare module "geoip-lite" {
 }
 
 // Adiciona aqui outros pacotes sem tipos
+declare module "amqplib";
+
+
+// Adiciona aqui outros pacotes sem tipos
 // declare module "nome-do-pacote";
 // declare module "sms-provider-x";
 // declare module "untyped-library-y";

@@ -6,7 +6,7 @@
  * Laravel-style validator.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 
 export const verifiyAuthenticatorAppValidator = async (req: any, res: any, next: any) => {
   // Extract request body

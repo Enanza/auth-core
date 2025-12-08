@@ -2,7 +2,7 @@
 
 // Este documento é apenas para identificar regras para o tipo Update
 
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 
 export const userStoreValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

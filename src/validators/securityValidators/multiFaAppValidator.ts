@@ -6,7 +6,7 @@
  * using the custom validation engine
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 
 export const multiFaAppValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

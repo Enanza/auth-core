@@ -11,5 +11,5 @@ export async function verificationTypeSeeder() {
     skipDuplicates: true,
   });
 
-  console.log("✅ Verification types criados!");
+  console.log("✅ Verification types created!");
 }

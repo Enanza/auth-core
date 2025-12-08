@@ -6,7 +6,7 @@
  * o motor de validação customizado.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 
 export const authVerificationValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

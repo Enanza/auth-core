@@ -5,8 +5,10 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "dev:internal": "tsx watch src/internalServer.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc",
+    "worker": "node dist/workers/notification.worker.js"
   },
   "keywords": [],
   "author": "",
@@ -14,11 +16,13 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.908.0",
-    "@aws-sdk/client-ses": "^3.907.0",
+    "@aws-sdk/client-ses": "^3.940.0",
     "@aws-sdk/client-sns": "^3.915.0",
+    "@aws-sdk/client-sts": "^3.940.0",
     "@aws-sdk/s3-request-presigner": "^3.908.0",
     "@graphql-tools/schema": "^10.0.26",
     "@prisma/client": "^6.16.3",
+    "amqplib": "^0.10.9",
     "axios": "^1.12.2",
     "bcrypt": "^6.0.0",
     "date-fns": "^4.1.0",
@@ -40,10 +44,12 @@
     "speakeasy": "^2.0.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
+    "twilio": "^5.10.6",
     "winston": "^3.18.3",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/axios": "^0.9.36",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.3",

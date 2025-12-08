@@ -15,10 +15,10 @@ import logger from "../utils/logger";
 import { AuditService } from "../services/auditService";
 import { UserBootstrapService } from "../services/userBootstrapService";
 import { NotificationDispatcher } from "../notifications/notificationDispatcher";
-import { AppResponse } from "../core/response";
 import { OperationVerificationTypes } from "../jsonSchemas/operationVerificationTypes.schema";
 import { UserStatus } from "@prisma/client";
 import { TrustedDeviceService } from "../services/TrustedDeviceService";
+import { publishEvent } from "../events/rabbitmq";
 
 /**
  * Store → Create New User
@@ -65,6 +65,14 @@ export const store = async (req: Request, res: Response) => {
     });
 
     logger.info(`[UserController] User created: ${identifier}`);
+    
+    await publishEvent("user.events", "user.created", {
+      auth_user_id: user.id,
+      name: user.name,
+      identifier,
+      type,
+      created_at: new Date().toISOString(),
+    });
 
     // Audit log for account creation
     await AuditService.store(

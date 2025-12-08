@@ -4,7 +4,7 @@
  * -----------------------------------------------------------
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 
 export const passwordResetRequestValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

@@ -6,7 +6,7 @@
  * Laravel-style validator.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core/validatorService";
 import logger from "../../utils/logger";
 
 export const resendVerificationCodeValidator = async (req: any, res: any, next: any) => {

@@ -2,14 +2,15 @@ import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
 import logger from "../../utils/logger";
 import { SmsVerificationTemplates } from "./smsTemplateMapper";
 import { SmsType } from "./smsTypes";
+import { twilioClient } from "../../config/twilio";
 
-//const sns = new SNSClient({ region: process.env.AWS_REGION });
+/* //const sns = new SNSClient({ region: process.env.AWS_REGION });
 const sns = new SNSClient({
   region: "eu-west-1",
   endpoint: "https://sns.eu-west-1.amazonaws.com",
   maxAttempts: 3,
 });
-
+ */
 
 export class SmsDispatcher {
   /**
@@ -38,15 +39,27 @@ export class SmsDispatcher {
           ? template.body({ userName, code })
           : template.body;
 
-      // 🚀 Envia via AWS SNS
+      // 🚀 ENVIO VIA TWILIO
+      const response = await twilioClient.messages.create({
+        body: message || `Código de verificação: ${code}`,
+        from: process.env.TWILIO_PHONE_NUMBER!,
+        to: identifier,
+      });
+
+      logger.info(
+        `[SmsDispatcher] SMS Twilio enviado para ${identifier} (SID: ${response.sid})`
+      );
+
+      /* // 🚀 Envia via AWS SNS
       await sns.send(
         new PublishCommand({
           Message: message || `Código de verificação: ${code}`,
           PhoneNumber: identifier,
         })
-      );
+      ); 
+      
+      logger.info(`[SmsDispatcher] SMS enviado com sucesso para ${identifier}`); */
 
-      logger.info(`[SmsDispatcher] SMS enviado com sucesso para ${identifier}`);
     } catch (error: any) {
       logger.error(`[SmsDispatcher] Falha ao enviar SMS: ${error.message}`);
     }

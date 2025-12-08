@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  rabbit:
+    image: rabbitmq:3-management
+    container_name: enanza-rabbit
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - enanza-network
+
+    # Espera pelo RabbitMQ inicializar de verdade
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: enanza-notification-worker
+    restart: always
+
+    # Só inicia quando o RabbitMQ estiver saudável
+    depends_on:
+      rabbit:
+        condition: service_healthy
+
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbit:5672
+
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      MAIL_FROM_ADDRESS: no-reply@enanza.ao
+
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER}
+
+    networks:
+      - enanza-network
+
+networks:
+  enanza-network:
+    driver: bridge

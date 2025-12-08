@@ -9,6 +9,7 @@ import { VerificationStatus, UserStatus, IdentifierType, VerificationProgressSta
 import { Response, Request } from "express";
 import { NotificationDispatcher } from "../notifications/notificationDispatcher";
 import { VerificationProgressController } from "../controllers/SecurityControllers/verificationProgressController";
+import { publishEvent } from "../events/rabbitmq"; 
 
 /**
  * Serviço responsável por gerar e gerenciar verificações (email, telefone, etc.)
@@ -203,7 +204,8 @@ export class VerificationService {
       };
 
       // 📨 Envia a notificação real com o código
-      await NotificationDispatcher.sendNotification(notificationPayload);
+      //await NotificationDispatcher.sendNotification(notificationPayload);
+      await publishEvent("notifications", "send." + typeName.toLowerCase(), notificationPayload);
 
       logger.info(`[VerificationService] Nova verificação criada para ${identifier} (${typeName})`);
       logger.info(`[VerificationService] Código: ${code}`);
@@ -399,7 +401,8 @@ export class VerificationService {
       };
 
       // 📨 Envia a notificação real com o código
-      await NotificationDispatcher.sendNotification(notificationPayload);
+      //await NotificationDispatcher.sendNotification(notificationPayload);
+      await publishEvent("notifications", "send." + verification.type.name.toLowerCase(), notificationPayload);
 
       return "resent";
     } catch (error: any) {
