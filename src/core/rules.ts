@@ -8,7 +8,7 @@
  * or a string message (invalid). Supports async operations.
  * ===========================================================
 */
-import prisma from "../../config/db";
+import prisma from "../config/db";
 import { 
   validateTableName, 
   toSingular, 

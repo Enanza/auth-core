@@ -6,7 +6,7 @@
  * engine
  * ===========================================================
 */
-import { validate } from "../core/validatorService";
+import { validate } from "../core/index";
 
 export const newAccountValidator = async (req: any, res: any, next: any) => {
   // Extract data from request body

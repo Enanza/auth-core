@@ -6,7 +6,7 @@
  * using the custom Laravel-style validator engine.
  * ===========================================================
 */
-import { validate } from "../../core/validatorService";
+import { validate } from "../../core";
 
 export const verificationRequestValidator = async (req: any, res: any, next: any) => {
   const data = req.body;
