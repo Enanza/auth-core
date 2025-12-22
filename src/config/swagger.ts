@@ -1,7 +1,6 @@
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 import path from "path";
-import os from "os";
 import { Application } from "express";
 
 /**
@@ -67,20 +66,6 @@ function loadPathsRecursively(dirPath: string): Record<string, any> {
   return result;
 }
 
-/**
- * 🌐 Detects local LAN IP automatically
- */
-function getLocalIp(): string {
-  const nets = os.networkInterfaces();
-  for (const name of Object.keys(nets)) {
-    for (const net of nets[name] || []) {
-      if (net.family === "IPv4" && !net.internal) {
-        return net.address;
-      }
-    }
-  }
-  return "127.0.0.1";
-}
 
 /**
  * 🚀 Setup Swagger UI
@@ -93,13 +78,15 @@ export function setupSwagger(app: Application): void {
   const paths = loadPathsRecursively(pathsDir);
   base.paths = paths;
 
-  // 🌍 Dynamic server URLs (localhost + LAN)
-  const ip = getLocalIp();
-  const port = process.env.PORT || 4000;
+  const port = process.env.PORT || 7000;
+
+  const swaggerBaseUrl = process.env.SWAGGER_BASE_URL || `http://localhost:${port}`;
 
   base.servers = [
-    /* { url: `http://localhost:${port}`, description: "Local Server" }, */
-    { url: `http://${ip}:${port}`, description: "LAN Server" }
+    {
+      url: swaggerBaseUrl,
+      description: "API Server",
+    },
   ];
 
   // 🧩 Swagger UI configuration
@@ -116,5 +103,5 @@ export function setupSwagger(app: Application): void {
     })
   );
 
-  console.log(`📘 Swagger disponível em: http://${ip}:${port}/docs`);
+  console.log(`📘 Swagger disponível em: ${swaggerBaseUrl}/docs`);
 }

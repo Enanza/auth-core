@@ -105,8 +105,7 @@ export const store = async (req: Request, res: Response) => {
     const notificationPayload = {
             typeName: type,
             operation: OperationVerificationTypes.USER_CREATED,
-            value: identifier,
-            code: null,
+            identifier: identifier,
             userName: user.name
     };
     

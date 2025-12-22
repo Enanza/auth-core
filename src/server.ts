@@ -5,23 +5,7 @@ import routes from "./routes/main";
 import listEndpoints from "express-list-endpoints";
 import { errorHandler, notFoundHandler } from "./validators";
 import { setupSwagger } from "./config/swagger";
-import os from "os";
 import { safeJsonParser } from "./middlewares/jsonErrorHandler";
-
-/**
- * 🔍 Detecta IP local da máquina
- */
-function getLocalIp() {
-  const nets = os.networkInterfaces();
-  for (const name of Object.keys(nets)) {
-    for (const net of nets[name] || []) {
-      if (net.family === "IPv4" && !net.internal) {
-        return net.address;
-      }
-    }
-  }
-  return "127.0.0.1";
-}
 
 dotenv.config();
 
@@ -62,13 +46,9 @@ app.use(errorHandler);
 // ===========================================================
 console.log(listEndpoints(app));
 
-const HOST = getLocalIp();
-const PORT = Number(process.env.PORT) || 4000;
+const PORT = Number(process.env.PORT) || 7000;
+
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
-
-app.listen(PORT, HOST, () => {
-  console.log(`🚀 Server running at http://${HOST}:${PORT}`);
 });
