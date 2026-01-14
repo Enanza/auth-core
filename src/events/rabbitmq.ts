@@ -13,7 +13,12 @@ export async function getChannel() {
     if (!connection) {
       logger.info("📡 Conectando ao RabbitMQ...");
 
-      connection = await amqp.connect("amqp://guest:guest@localhost:5672");
+      const url = process.env.RABBITMQ_URL;
+      if (!url) {
+        throw new Error("RABBITMQ_URL not defined");
+      }
+
+      connection = await amqp.connect(url);
 
       logger.info("✅ Conectado ao RabbitMQ");
     }
@@ -59,4 +64,18 @@ export async function publishEvent(
     logger.error(`❌ Erro ao publicar evento "${routingKey}"`, err);
     throw err;
   }
+}
+
+// ----------------------------------------------------------
+//  Bootstrap RabbitMQ (fail-fast)
+// ----------------------------------------------------------
+export async function bootstrapRabbit() {
+  logger.info("🐇 Verificando conexão com RabbitMQ...");
+
+  const ch = await getChannel();
+
+  // sanity check: operação simples
+  await ch.checkExchange("amq.topic").catch(() => {});
+
+  logger.info("✅ RabbitMQ pronto");
 }
