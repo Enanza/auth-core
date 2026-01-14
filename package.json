@@ -8,7 +8,12 @@
     "start": "node dist/server.js",
     "clean": "rm -rf dist",
     "build": "npm run clean && tsc",
-    "worker": "node dist/workers/notification.worker.js"
+    "worker": "node dist/workers/notification.worker.js",
+
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "prisma db seed",
+    "db:status": "prisma migrate status",
+    "dev:full": "npm run db:reset && npm run dev"
   },
   "keywords": [],
   "author": "",
