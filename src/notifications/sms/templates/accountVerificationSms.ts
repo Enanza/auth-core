@@ -8,7 +8,6 @@ import { SmsTemplate } from "../smsTypes";
 export const accountVerificationSms: SmsTemplate = {
   subject: "Verificação de conta",
   body: (data) =>
-    `Olá ${data.userName || ""} 👋, o teu código de verificação é: ${data.code}.` +
-    `\nUsa este código para confirmar o teu número de telefone e continuar com a criação da conta.` +
-    `\nO código expira em ${data.expiration || "10"} minutos.`,
+    `Ola ${data.userName || ""}, o teu codigo de verificacao e: ${data.code}.` +
+    `\nUsa este codigo para confirmar o teu numero de telemovel.`
 };

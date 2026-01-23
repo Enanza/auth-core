@@ -1,4 +1,4 @@
-# IAM Backend
+# AUTH-CORE Backend
 
 Backend de Identity and Access Management (IAM) em **Node.js + TypeScript**.
 
