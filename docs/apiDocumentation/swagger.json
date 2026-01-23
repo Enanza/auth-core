@@ -9,6 +9,10 @@
     {
       "url": "http://localhost:7000",
       "description": "Development Server"
+    },
+    {
+      "url": "https://auth.enanza.ao",
+      "description": "Production Server"
     }
   ],
   "tags": [
