@@ -5,7 +5,7 @@
  * Validates uploaded image file using Laravel-style rules.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core";
 
 /**
  * ✅ Validates file upload

@@ -5,7 +5,7 @@
  * Validates user login data using Laravel-style custom rules.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core";
 
 /**
  * ✅ Validates login credentials

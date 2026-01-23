@@ -7,9 +7,14 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    
-    // Onde estão os ficheiros de tipos
-    "typeRoots": ["./types", "./node_modules/@types"]
+
+    "typeRoots": [
+      "./types",
+      "./node_modules/@types"
+    ]
   },
-  "include": ["src/**/*", "types/**/*"]
+  "include": [
+    "src/**/*",
+    "types/**/*"
+  ]
 }

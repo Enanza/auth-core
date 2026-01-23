@@ -1,5 +1,5 @@
 // src/validators/user/preferencesUpdateValidator.ts
-import { validate } from "../../core/validator";
+import { validate } from "../../core/index";
 
 export const userPreferencesValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

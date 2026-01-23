@@ -6,7 +6,7 @@
  * Laravel-style validator engine.
  * ===========================================================
 */
-import { validate } from "../../core/validator";
+import { validate } from "../../core";
 
 export const passwordUpdateValidator = async (req: any, res: any, next: any) => {
   const data = req.body;

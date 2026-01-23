@@ -31,8 +31,8 @@ export class EmailDispatcher {
 
       // 📨 Envia o e-mail
       await this.dispatch(identifier, subject, html);
-
       logger.info(`[EmailDispatcher] Verificação enviada com sucesso para ${identifier}`);
+      
     } catch (error: any) {
       logger.error(`[EmailDispatcher] Erro ao enviar verificação: ${error.message}`);
     }
