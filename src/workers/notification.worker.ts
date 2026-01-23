@@ -24,7 +24,7 @@ async function startWorker() {
     logger.info("🚀 Iniciando Notification Worker...");
 
     const connection = await amqp.connect(
-      process.env.RABBIT_URL || "amqp://guest:guest@localhost:5672"
+      process.env.RABBITMQ_URL
     );
 
     const channel = await connection.createChannel();

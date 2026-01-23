@@ -6,7 +6,7 @@ import { SmsTemplate } from "../smsTypes";
  * para confirmar que é válido e realmente pertence a ele.
  */
 export const accountVerificationSms: SmsTemplate = {
-  subject: "Verificação de conta",
+  subject: "Verificacao de conta",
   body: (data) =>
     `Ola ${data.userName || ""}, o teu codigo de verificacao e: ${data.code}.` +
     `\nUsa este codigo para confirmar o teu numero de telemovel.`
