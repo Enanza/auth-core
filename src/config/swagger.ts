@@ -9,10 +9,12 @@ import { Application } from "express";
 function loadJson(filePath: string) {
   try {
     const content = fs.readFileSync(filePath, "utf-8");
+
     if (!content.trim()) {
-      console.warn(`⚠️ Empty file: ${filePath}`);
+      console.warn(`⚠️ Empty JSON file: ${filePath}`);
       return {};
     }
+
     return JSON.parse(content);
   } catch (err) {
     console.error(`❌ Failed to load JSON: ${filePath}`, err);
@@ -21,11 +23,10 @@ function loadJson(filePath: string) {
 }
 
 /**
- * 🔗 Deep merge (une GET/POST etc da mesma rota sem sobrescrever)
+ * 🔗 Deep merge (merge GET/POST under same path)
  */
 function deepMerge(target: Record<string, any>, source: Record<string, any>) {
   for (const key of Object.keys(source)) {
-    // Se é um objeto e não array → merge recursivo
     if (
       typeof source[key] === "object" &&
       source[key] !== null &&
@@ -36,29 +37,31 @@ function deepMerge(target: Record<string, any>, source: Record<string, any>) {
       }
       deepMerge(target[key], source[key]);
     } else {
-      // Caso contrário, sobrescreve valor normal
       target[key] = source[key];
     }
   }
+
   return target;
 }
 
 /**
- * 🔁 Loads all JSON files recursively from a given directory
+ * 🔁 Load all swagger path JSON files recursively
  */
 function loadPathsRecursively(dirPath: string): Record<string, any> {
   const result: Record<string, any> = {};
+
+  if (!fs.existsSync(dirPath)) {
+    console.warn(`⚠️ Swagger paths directory not found: ${dirPath}`);
+    return result;
+  }
 
   fs.readdirSync(dirPath).forEach((entry) => {
     const fullPath = path.join(dirPath, entry);
     const stat = fs.statSync(fullPath);
 
     if (stat.isDirectory()) {
-      // 📂 Dive into subfolder (e.g., users/, authentication/, etc.)
-      Object.assign(result, loadPathsRecursively(fullPath));
+      deepMerge(result, loadPathsRecursively(fullPath));
     } else if (entry.endsWith(".json")) {
-      // 📄 Merge JSON route file
-      //Object.assign(result, loadJson(fullPath));
       deepMerge(result, loadJson(fullPath));
     }
   });
@@ -66,42 +69,72 @@ function loadPathsRecursively(dirPath: string): Record<string, any> {
   return result;
 }
 
+/**
+ * 🌍 Resolve Swagger base URL according to environment
+ */
+function resolveSwaggerBaseUrl(port: number): string {
+  // 1️⃣ Explicit override (highest priority)
+  if (process.env.SWAGGER_BASE_URL) {
+    return process.env.SWAGGER_BASE_URL;
+  }
+
+  // 2️⃣ Environment-based fallback
+  if (process.env.NODE_ENV === "production") {
+    return "https://auth.enanza.ao";
+  }
+
+  // 3️⃣ Local default
+  return `http://localhost:${port}`;
+}
 
 /**
- * 🚀 Setup Swagger UI
+ * 🚀 Setup Swagger UI (LOCAL + PRODUCTION)
  */
 export function setupSwagger(app: Application): void {
-  const base = loadJson(path.resolve(__dirname, "../../docs/apiDocumentation/swagger.json"));
-  const pathsDir = path.resolve(__dirname, "../../docs/apiDocumentation/paths");
+  // Always resolve paths from project root
+  const swaggerBasePath = path.resolve(
+    process.cwd(),
+    "docs/apiDocumentation"
+  );
 
-  // 🔍 Loads all paths (users/, authentication/, verification/, etc.)
-  const paths = loadPathsRecursively(pathsDir);
-  base.paths = paths;
+  const swaggerJsonPath = path.join(swaggerBasePath, "swagger.json");
+  const pathsDir = path.join(swaggerBasePath, "paths");
 
-  const port = process.env.PORT || 7000;
+  const base = loadJson(swaggerJsonPath);
 
-  const swaggerBaseUrl = process.env.SWAGGER_BASE_URL || `http://localhost:${port}`;
+  // Load all swagger paths
+  base.paths = loadPathsRecursively(pathsDir);
+
+  const port = Number(process.env.PORT) || 7000;
+  const swaggerBaseUrl = resolveSwaggerBaseUrl(port);
 
   base.servers = [
     {
       url: swaggerBaseUrl,
-      description: "API Server",
+      description:
+        process.env.NODE_ENV === "production"
+          ? "Production API Server"
+          : "Local API Server",
     },
   ];
 
-  // 🧩 Swagger UI configuration
   app.use(
     "/docs",
     swaggerUi.serve,
     swaggerUi.setup(base, {
       explorer: true,
       swaggerOptions: {
-        defaultModelsExpandDepth: -1, // 🚫 Removes "Schema" tab
-        displayRequestDuration: true, // ⏱ Shows request duration
+        defaultModelsExpandDepth: -1,
+        displayRequestDuration: true,
       },
-      customSiteTitle: "Enanza API Documentation"
+      customSiteTitle:
+        process.env.NODE_ENV === "production"
+          ? "Enanza - Auth API Docs"
+          : "Enanza - Auth API Docs (Local)",
     })
   );
 
-  console.log(`📘 Swagger disponível em: ${swaggerBaseUrl}/docs`);
+  console.log(
+    `📘 Swagger disponível em: ${swaggerBaseUrl}/docs [env=${process.env.NODE_ENV || "development"}]`
+  );
 }
