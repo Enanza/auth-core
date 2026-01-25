@@ -7,6 +7,7 @@ import { SmsTemplate } from "../smsTypes";
 export const accountCreatedSms: SmsTemplate = {
   subject: "Conta criada com sucesso",
   body: (data) =>
-    `Ola ${data.userName}, a tua conta foi criada com sucesso na Enanza!` +
-    `\nBem-vindo a plataforma — estamos felizes em ter voce conosco.`,
+    `A sua conta foi criada com sucesso, ${data.userName}.\n` +
+    `A aplicacao AUTONOMO esta pronta e segura para si.\n` +
+    `Explore agora e aproveite as funcionalidades a sua disposicao.`,
 };
