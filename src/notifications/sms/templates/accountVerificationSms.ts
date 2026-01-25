@@ -1,4 +1,5 @@
 import { SmsTemplate } from "../smsTypes";
+import { OTP_SMS_CONFIG } from "../config/otpSms.config";
 
 /**
  * 📱 Template: Verificação de conta (antes da criação)
@@ -7,7 +8,18 @@ import { SmsTemplate } from "../smsTypes";
  */
 export const accountVerificationSms: SmsTemplate = {
   subject: "Verificacao de conta",
-  body: (data) =>
-    `Ola ${data.userName || ""}, o teu codigo de verificacao e: ${data.code}.` +
-    `\nUsa este codigo para confirmar o teu numero de telemovel.`
+  body: (data) =>{
+    const baseMessage =
+      `Ola, ${data.userName || ""}\n` +
+      `Iremos verificar o seu telemovel\n` +
+      `O ${data.code} sera usado na aplicacao AUTONOMO`;
+
+    // Android OTP Autofill (SMS Retriever)
+    if (OTP_SMS_CONFIG.android.enabled && OTP_SMS_CONFIG.android.appHash) {
+      return `<#> ${baseMessage}\n${OTP_SMS_CONFIG.android.appHash}`;
+    }
+
+    // Fallback (iOS, web, feature phones)
+    return baseMessage;
+  }
 };

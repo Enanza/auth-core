@@ -7,9 +7,9 @@ import { SmsTemplate } from "../smsTypes";
 export const loginAlertSms: SmsTemplate = {
   subject: "Alerta de login",
   body: (data) =>
-    `🔐 Detetamos um novo login na tua conta Enanza.` +
-    `\nLocal: ${data.location || "desconhecido"}` +
-    `\nDispositivo: ${data.device || "nao identificado"}` +
-    `\nData: ${data.date || new Date().toLocaleString()}` +
-    `\nSe foste tu, podes ignorar este alerta. Caso contrario, altera a tua senha imediatamente.`,
+    `Detetamos um novo login na sua conta Enanza.\n` +
+    `Local: ${data.location || "desconhecido"} | ` +
+    `Dispositivo: ${data.device || "nao identificado"}\n` +
+    `Data: ${data.date || new Date().toLocaleString()}\n` +
+    `Se nao foi voce, altere a sua senha imediatamente.`,
 };

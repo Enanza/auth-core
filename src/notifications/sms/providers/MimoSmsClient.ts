@@ -65,7 +65,7 @@ class MimoSmsClient {
         await axios.post(
             `${this.baseUrl}/message/send`,
             {
-            sender: process.env.MIMO_SENDER || "KAYELA",
+            sender: process.env.MIMO_SENDER,
             recipients: phone.replace("+", ""),
             text: message,
             },
